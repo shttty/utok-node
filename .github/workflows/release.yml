@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.19.0'
+      - name: Build and pack on glibc 2.28
+        run: |
+          docker run --rm -i \
+            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -v "$(dirname "$(dirname "$(command -v node)")"):/opt/node:ro" \
+            quay.io/pypa/manylinux_2_28_x86_64 bash -eo pipefail <<'BUILD'
+          export PATH="/opt/python/cp311-cp311/bin:/opt/node/bin:$HOME/.cargo/bin:$PATH"
+          if ! test -f "$(cc -print-file-name=libgcc_eh.a)"; then
+            dnf install -y gcc
+            export UTOK_GCC_DIR="$(dirname "$(/usr/bin/gcc -print-file-name=libgcc_eh.a)")"
+          fi
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+          rustup toolchain install
+          npm run build
+          npm test
+          npm pack
+          stat -c '%n: %s bytes' *.tgz
+          BUILD
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+          compression-level: 0
+
+  install:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22.19.0', '26']
+    steps:
+      - name: Ensure Node 26 has libatomic
+        if: matrix.node == '26'
+        run: dpkg-query -W libatomic1 || sudo apt-get install -y libatomic1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Check installed package without the source tree
+        run: |
+          cd "$(mktemp -d)"
+          npm install --offline --ignore-scripts "$GITHUB_WORKSPACE"/*.tgz
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { encodingForModel, countTokens, countMessages } = require('utok-node');
+          const native = require('utok-node/dist/utok.node');
+          assert.equal(encodingForModel('gpt-4-turbo'), 'cl100k');
+          assert.equal(countTokens('hello', { model: 'gpt-4o' }), 1);
+          assert.equal(countMessages([{ content: 'hello' }], 'o200k'), 1);
+          assert.equal(native.countTokens(['hel', 'lo'], 'o200k'), 2);
+          JS
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Check tag against packed version
+        run: |
+          version=$(tar -xOf *.tgz package/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0)).version')
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: npm publish *.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

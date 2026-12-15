@@ -1,0 +1,40 @@
+MIT License
+
+Copyright (c) 2026 utok-node contributors
+
+Included oh-my-pi utok code:
+Copyright (c) 2025 Mario Zechner
+Copyright (c) 2025-2026 Can Bölük
+Copyright (c) 2026 Stencil Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-party data in the binary distribution
+
+The MIT terms above apply to the wrapper and oh-my-pi code, not to all
+embedded data. See dist/THIRD-PARTY-NOTICES.txt and dist/LICENSE.ctok.
+
+Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms
+
+Use and redistribution of the Gemma 3 tokenizer and its modified Gemini 4
+variant are subject to the Gemma Terms of Use in dist/gemma3-TERMS.txt.
+Section 3.2, including the Gemma Prohibited Use Policy, is incorporated by
+reference as a binding condition on use and redistribution of these data.
+See dist/gemma3-NOTICE.txt and dist/gemini4-NOTICE.txt for the sources and
+modifications.

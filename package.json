@@ -1,0 +1,36 @@
+{
+  "name": "utok-node",
+  "version": "0.1.1",
+  "description": "Offline text and message token counting for Node.js. Linux x64, GNU libc.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shttty/utok-node.git"
+  },
+  "type": "commonjs",
+  "main": "./count.cjs",
+  "types": "./count.d.cts",
+  "files": [
+    "count.cjs",
+    "count.d.cts",
+    "dist",
+    "upstream.json"
+  ],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "update:upstream": "python3 scripts/build.py --update",
+    "test": "node --test test/*.test.cjs"
+  }
+}
