@@ -1,38 +1,81 @@
 # utok-node
 
-Linux x64 离线同步计量。Node.js ≥ 22.19，glibc ≥ 2.28。安装编好的包，不需要 Rust、Bun、OMP、词表下载或安装脚本。
+[简体中文](https://github.com/shttty/utok-node/blob/main/README.zh-CN.md)
+
+Count tokens synchronously and offline in Node.js with the `utok` engine extracted from [oh-my-pi](https://github.com/can1357/oh-my-pi) (OMP).
+
+Requires Linux x64, glibc ≥ 2.28 and Node.js ≥ 22.19. The prebuilt addon includes the vocabularies. No Rust, Bun, OMP, install scripts or separate downloads are required.
 
 ```sh
-npm install --offline ./utok-node-0.1.1.tgz
+npm install utok-node
 ```
 
 ```js
-import { countTokens, countMessages, encodingForModel } from 'utok-node';
-const encoding = encodingForModel('gpt-6.3-astra'); // o200k
-countTokens('你好', encoding);
-countTokens(['foo', 'bar'], { model: 'claude-opus-5-5' }); // 每段独立计量，返回总和
-countMessages([{ role: 'user', content: '你好' }], { model: 'gemini-4-neon' });
+const { countTokens, countMessages, encodingForModel } = require('utok-node');
+
+const encoding = encodingForModel('gpt-4o'); // 'o200k'
+countTokens('hello', encoding); // 1
+countTokens(['hel', 'lo'], { model: 'gpt-4o' }); // 2
+countMessages([
+  { role: 'user', content: [{ type: 'text', text: 'hello' }, { type: 'image' }] },
+], encoding, { imageTokens: 1200 }); // 1201
 ```
 
-`encodingForModel(model, provider?)` 使用构建时打包的 OMP 目录规则。未知模型抛错；可直接指定编码。`o200k`、`cl100k` 分别对应 o200k_base、cl100k_base。完整类型与可选编码见 `count.d.cts`。Claude 为离线计数重建，Gemini 4 是按计费用量重建的近似值。
+## Counting rules
 
-`countMessages` 接收已投影的消息数组。只计 `content` 中的字符串、`text`、`thinking`、`toolCall` 的名字与 JSON 参数。图片须传第三参 `{ imageTokens: 1200 }` 或 `{ imageTokens: block => ... }`；其他块类型报错。宿主负责选取实际送出的片段、工具声明、消息框架和媒体预算。批量结果为各片段计数之和，不拼接。已完成请求按供应商 usage 计。
+Both counters accept an encoding name or `{ model, provider? }` as the second argument. `countTokens` counts a string or sums an array of strings **without joining them**. An empty array returns 0.
 
-## 构建
+Pass `countMessages` only the content you plan to send. It counts string content, `text` and `thinking` blocks, and each `toolCall` name and JSON-stringified arguments as separate fragments. For images, supply `imageTokens` as a nonnegative safe integer per image or a function returning one for each block. Missing or invalid image budgets and unsupported block types throw.
 
-在 Linux x64 上准备项目 `rust-toolchain.toml` 指定的 Rust、GCC、binutils、Python 3.11+、tar、Node 和 npm。首次构建访问 GitHub、crates.io 和 npm。Rust、GCC 展开支持、zstd 和词表链接进 `.node`；Node 提供 N-API，系统提供 glibc（含线程与动态加载接口）。
+Roles, message framing and tool definitions are not counted. The caller selects the content and budgets for overhead and media. For completed requests, use the provider’s reported usage.
 
-新版发行版构建时，将 Debian 10 amd64 的 `libc6`、`libc6-dev`、`linux-libc-dev`、`libgcc-8-dev` 解包到同一目录（不要安装到宿主），将 `UTOK_SYSROOT` 指向它。用 Debian 10 本机工具链构建可省略这个变量。构建脚本会检查 ELF 所需的 glibc 版本，超出 2.28 即停止。升级上游时也使用同一环境。
+## Encodings
+
+`encodingForModel(model, provider?)` uses bundled OMP catalog rules plus OpenAI family defaults. Not every model ID resolves: `gemini-4-neon-xhigh` works, but `gemini-4-neon-fast` throws. Pass an encoding explicitly if you know it. Claude and Gemini 4 counts are estimates based on reconstructed tokenizers.
+
+| Encoding | Model families or examples |
+| --- | --- |
+| `o200k` | GPT-4o (`o200k_base`) |
+| `cl100k` | GPT-4 Turbo (`cl100k_base`) |
+| `claude-v3` | Claude 3 |
+| `claude-v47` | Claude 4.7 |
+| `claude-v5` | Claude Opus 5.x |
+| `claude-v5-sonnet` | Claude Sonnet 5.x |
+| `qwen2` | Qwen 2–3.0, Xiaomi MiMo |
+| `qwen3` | Qwen 3.5 |
+| `deepseek-v3` | DeepSeek V3, V4 |
+| `kimi-k2` | Kimi K2 |
+| `glm5` | GLM-5 |
+| `minimax` | MiniMax M1, M2, M3 |
+| `llama4` | Llama 4 |
+| `gemma3` | Gemma 3 |
+| `gemma4` | Gemma 4 |
+| `gemini4` | Gemini 4 Neon, Carbon |
+| `jev` | TypeSafe Jev |
+
+## Build from source
+
+On Linux x64, use the Rust toolchain in `rust-toolchain.toml`, GCC, binutils, Python 3.11+, tar, Node.js and npm. The first build accesses GitHub, crates.io and npm. The addon links Rust, GCC unwind support, zstd and the vocabularies. Node.js supplies Node-API and the system supplies glibc, including threading and dynamic loading.
+
+On newer distributions, unpack Debian 10 amd64 `libc6`, `libc6-dev`, `linux-libc-dev` and `libgcc-8-dev` into one directory, not onto the host. Set `UTOK_SYSROOT` to that directory. Skip the export with a native Debian 10 toolchain. The build rejects ELF requirements newer than glibc 2.28.
 
 ```sh
 export UTOK_SYSROOT=/path/to/debian10-sysroot
 npm run build && npm test && npm pack
 ```
 
-`npm run update:upstream` 跟进 OMP 最新稳定发布，成功后记录 `upstream.json`；再运行测试与打包。检查新增编码、数据许可、工具链与 Cargo.lock。上游分词源文件和词表按 commit 放在 Cargo 目标目录，构建阶段只取 catalog / utils 源包并裁剪解析器，不安装 OMP 运行时。没有定时任务。
+## Update OMP
 
-GitHub Actions 在 manylinux_2_28 x86_64 容器中使用 `upstream.json` 固定的版本与提交，不执行上游更新。手动运行只生成并验证安装包；仅推送与包版本匹配的 `v*` 标签才会在 Node 22、26 安装验证通过后发布同一份包。
+Run `npm run update:upstream` in the same environment. It builds and tests the latest stable OMP release before writing `upstream.json`. Review new encodings, data licenses, toolchain requirements and `Cargo.lock`, then run `npm pack`.
 
-## 许可
+The build caches tokenizer sources and vocabularies by commit in the Cargo target directory. It bundles only the resolver from the catalog and utils source packages without installing the OMP runtime. Updates are not scheduled.
 
-包装层 MIT。计量来源：[oh-my-pi](https://github.com/can1357/oh-my-pi)，版本见 `upstream.json`。`dist/` 随附上游许可、词表说明和相关第三方声明。Gemma 3 与其衍生 Gemini 4 词表受随包 Gemma 条款约束。`THIRD-PARTY-NOTICES.txt` 是上游完整通知，仅所用部分适用。
+## CI and publishing
+
+GitHub Actions builds the version and commit pinned in `upstream.json` on manylinux_2_28 x86_64. Manual runs only build and verify the package. Only a pushed `v*` tag matching the package version publishes the same artifact via npm Trusted Publishing (OIDC), after installation checks pass on Node.js 22 and 26.
+
+## License
+
+The wrapper and OMP code are MIT-licensed. Embedded data has separate terms. See `LICENSE`, the upstream licenses, `dist/LICENSE.ctok` and `dist/vocabularies.md` in the distribution. `dist/THIRD-PARTY-NOTICES.txt` contains the full upstream notices; only those for included components apply.
+
+Use and redistribution of the Gemma 3 tokenizer and its modified Gemini 4 variant are subject to `dist/gemma3-TERMS.txt`, including section 3.2 and the Gemma Prohibited Use Policy. See `dist/gemma3-NOTICE.txt` and `dist/gemini4-NOTICE.txt` for sources and modifications.

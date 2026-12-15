@@ -87,11 +87,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
       - name: Check tag against packed version
         run: |
           version=$(tar -xOf *.tgz package/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0)).version')
           test "$GITHUB_REF_NAME" = "v$version"
-      - run: npm publish *.tgz --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish with npm trusted publishing
+        run: |
+          npm_version=$(npm --version)
+          echo "npm $npm_version"
+          dpkg --compare-versions "$npm_version" ge 11.5.1
+          npm publish *.tgz --provenance --access public
