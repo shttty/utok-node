@@ -1,6 +1,6 @@
 {
   "name": "utok-node",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Offline text and message token counting for Node.js. Linux x64, GNU libc.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -13,7 +13,6 @@
   "files": [
     "count.cjs",
     "count.d.cts",
-    "README.zh-CN.md",
     "dist",
     "upstream.json"
   ],

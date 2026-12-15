@@ -33,6 +33,13 @@ jobs:
           rustup toolchain install
           npm run build
           npm test
+          mv README.zh-CN.md /tmp/
+          npm pack --dry-run --json --ignore-scripts | node -e '
+            const [pkg] = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const readmes = pkg.files.map(file => file.path).filter(path => /^readme(?:\.|$)/i.test(path));
+            require("node:assert/strict").deepEqual(readmes, ["README.md"]);
+            console.log("Package README:", readmes[0]);
+          '
           npm pack
           stat -c '%n: %s bytes' *.tgz
           BUILD
