@@ -76,6 +76,6 @@ GitHub Actions 在 manylinux_2_28 x86_64 中按 `upstream.json` 固定的版本�
 
 ## 许可
 
-包装层和 OMP 代码采用 MIT 许可。内嵌数据另有条款，见包中的 `LICENSE`、上游许可、`dist/LICENSE.ctok` 和 `dist/vocabularies.md`。`dist/THIRD-PARTY-NOTICES.txt` 是上游完整通知，仅所用组件的条款适用。
+utok-node 包装层采用 MIT + NO CLAUDE（MITNC-1.0）许可。OMP 代码仍采用 MIT 许可。内嵌数据另有条款，见包中的 `LICENSE`、上游许可、`dist/LICENSE.ctok` 和 `dist/vocabularies.md`。`dist/THIRD-PARTY-NOTICES.txt` 是上游完整通知，仅所用组件的条款适用。
 
 使用和再分发 Gemma 3 分词器及其衍生的 Gemini 4 版本须遵守 `dist/gemma3-TERMS.txt`，包括第 3.2 节和 Gemma 禁止使用政策。来源与修改说明见 `dist/gemma3-NOTICE.txt` 和 `dist/gemini4-NOTICE.txt`。

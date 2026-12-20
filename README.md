@@ -76,6 +76,6 @@ GitHub Actions builds the version and commit pinned in `upstream.json` on manyli
 
 ## License
 
-The wrapper and OMP code are MIT-licensed. Embedded data has separate terms. See `LICENSE`, the upstream licenses, `dist/LICENSE.ctok` and `dist/vocabularies.md` in the distribution. `dist/THIRD-PARTY-NOTICES.txt` contains the full upstream notices; only those for included components apply.
+The utok-node wrapper is licensed under MIT + NO CLAUDE (MITNC-1.0). OMP code remains under the MIT License. Embedded data has separate terms. See `LICENSE`, the upstream licenses, `dist/LICENSE.ctok` and `dist/vocabularies.md` in the distribution. `dist/THIRD-PARTY-NOTICES.txt` contains the full upstream notices; only those for included components apply.
 
 Use and redistribution of the Gemma 3 tokenizer and its modified Gemini 4 variant are subject to `dist/gemma3-TERMS.txt`, including section 3.2 and the Gemma Prohibited Use Policy. See `dist/gemma3-NOTICE.txt` and `dist/gemini4-NOTICE.txt` for sources and modifications.
